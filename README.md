@@ -26,6 +26,8 @@ Fixing the DNS resolver (switching to a public resolver) immediately removed the
 
 The VPN failures were a different story: both a well-known VPN client and a commercial VPN provider failed in ways that pointed to deliberate, signature-based detection rather than a generic block. That ruled out "just use any VPN" as a fix, and is what led to the next part.
 
+A closer breakdown of exactly how this firewall behaves - the two distinct blocking mechanisms, and what product category typically does this - is in [`docs/firewall-behavior.md`](docs/firewall-behavior.md).
+
 ## Why known VPNs don't work, but a private relay does
 
 Any traffic to a **known, published VPN provider's IP range or server hostnames** is easy for a firewall to fingerprint and block - those addresses are public knowledge. A **private relay server with no public reputation** has no signature to match against. That's the entire trick: it isn't a more clever protocol, it's that nobody has listed it anywhere.
