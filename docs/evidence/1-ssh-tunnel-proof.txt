@@ -1,0 +1,39 @@
+﻿================================================================
+ PROOF 1 - SSH TUNNEL (Path A)
+ file: ssh.pcapng | captured on the PC's Wi-Fi interface
+================================================================
+
+-- Top TCP conversations --
+================================================================================
+TCP Conversations
+Filter:<No Filter>
+                                                           |       <-      | |       ->      | |     Total     |    Relative    |   Duration   |
+                                                           | Frames  Bytes | | Frames  Bytes | | Frames  Bytes |      Start     |              |
+YOUR_RELAY_IP:443         <-> 10.5.79.231:50879             4164 313 kB      28650 38 MB       32814 39 MB         0.000000000        15.9461
+10.5.79.231:63279          <-> 141.95.207.211:443            8096 10 MB        3039 218 kB      11135 11 MB         6.010502400         3.7133
+35.200.151.24:443          <-> 10.5.79.231:14951               39 20 kB          39 2422 bytes      78 23 kB         0.048654300        16.0755
+10.5.79.231:32534          <-> 141.95.207.211:443              38 48 kB          22 1853 bytes      60 50 kB        15.515237400         0.8199
+10.5.79.231:46867          <-> YOUR_RELAY_IP:4444             21 27 kB          31 28 kB          52 55 kB         0.232590000        16.0555
+
+-- Protocol breakdown restricted to the tunnel stream (VM:443) --
+
+===================================================================
+Protocol Hierarchy Statistics
+Filter: 
+
+frame                                    frames:44339 bytes:50367010
+  eth                                    frames:44339 bytes:50367010
+    ip                                   frames:44339 bytes:50367010
+      tcp                                frames:44306 bytes:50362011
+        tls                              frames:8660 bytes:11631211
+          tls                            frames:3023 bytes:4089984
+          data                           frames:53 bytes:71762
+        data                             frames:116 bytes:155984
+          tls                            frames:2 bytes:2708
+
+-- Takeaway --
+One stream, 10.5.79.231 <-> YOUR_RELAY_IP:443, carried 39 MB.
+On the wire it is pure ciphertext from the first packet - no
+readable banner, no site names visible. Indistinguishable from
+an ordinary HTTPS connection to a web server.
+

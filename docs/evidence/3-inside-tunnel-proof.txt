@@ -1,0 +1,40 @@
+﻿================================================================
+ PROOF 3 - INSIDE THE VPN TUNNEL (what the relay forwards)
+ file: oracle.pcapng | captured on the WireGuard virtual interface
+================================================================
+
+-- Top conversations (real internet destinations reached) --
+================================================================================
+TCP Conversations
+Filter:<No Filter>
+                                                           |       <-      | |       ->      | |     Total     |    Relative    |   Duration   |
+                                                           | Frames  Bytes | | Frames  Bytes | | Frames  Bytes |      Start     |              |
+10.8.0.2:16535             <-> 172.217.136.132:443            856 1016 kB       423 20 kB        1279 1037 kB       3.123127200         0.4209
+10.8.0.2:21103             <-> 142.251.154.4:443               35 1880 bytes      28 21 kB          63 23 kB         1.312558400         5.2936
+10.8.0.2:57370             <-> 147.154.103.48:443              25 6484 bytes      23 16 kB          48 22 kB         1.744105100         5.4977
+10.8.0.2:10426             <-> 35.200.151.24:443               20 800 bytes      20 8645 bytes      40 9445 bytes     0.000000000         6.9543
+10.8.0.2:3607              <-> 147.154.103.48:443              21 6597 bytes      19 9825 bytes      40 16 kB         1.744334100         1.6572
+10.8.0.2:15560             <-> 3.251.216.53:443                13 2348 bytes      21 19 kB          34 21 kB         1.666889600         5.5749
+10.8.0.2:42583             <-> 192.178.193.101:443             17 4099 bytes      15 6246 bytes      32 10 kB         4.911537000         0.5136
+
+-- Protocol breakdown --
+
+===================================================================
+Protocol Hierarchy Statistics
+Filter: 
+
+frame                                    frames:1637 bytes:1162521
+  raw                                    frames:1637 bytes:1162521
+    ip                                   frames:1637 bytes:1162521
+      tcp                                frames:1625 bytes:1161358
+        tls                              frames:217 bytes:155206
+          tls                            frames:64 bytes:75802
+      udp                                frames:12 bytes:1163
+
+-- Takeaway --
+Source address here is 10.8.0.2 - the WireGuard VIRTUAL address,
+not the real Wi-Fi IP. This is the view from inside the tunnel,
+after decryption: real destination IPs (Google/CDN ranges) on
+port 443 - proof the relay is actually fetching and forwarding
+real traffic, not just holding a dead connection open.
+
