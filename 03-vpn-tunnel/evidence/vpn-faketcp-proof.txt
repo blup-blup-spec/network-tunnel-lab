@@ -9,11 +9,11 @@ TCP Conversations
 Filter:<No Filter>
                                                            |       <-      | |       ->      | |     Total     |    Relative    |   Duration   |
                                                            | Frames  Bytes | | Frames  Bytes | | Frames  Bytes |      Start     |              |
-YOUR_RELAY_IP:4444        <-> 10.5.79.231:46867              649 209 kB        386 312 kB       1035 521 kB        0.000000000        22.3851
-10.5.79.231:12849          <-> 160.79.104.10:443               21 1386 bytes      21 1155 bytes      42 2541 bytes     0.514592800        21.0920
-10.5.79.231:8867           <-> 160.79.104.10:443                5 846 bytes       5 5451 bytes      10 6297 bytes    18.576623300         0.3862
-10.5.79.231:49019          <-> 160.79.104.10:443                4 284 bytes       4 280 bytes       8 564 bytes     6.396123100        10.2475
-57.144.159.32:5222         <-> 10.5.79.231:47123                3 331 bytes       4 454 bytes       7 785 bytes     0.228117300        15.4817
+YOUR_VPS_IP:4444        <-> YOUR_CLIENT_IP:46867              649 209 kB        386 312 kB       1035 521 kB        0.000000000        22.3851
+YOUR_CLIENT_IP:12849          <-> 160.79.104.10:443               21 1386 bytes      21 1155 bytes      42 2541 bytes     0.514592800        21.0920
+YOUR_CLIENT_IP:8867           <-> 160.79.104.10:443                5 846 bytes       5 5451 bytes      10 6297 bytes    18.576623300         0.3862
+YOUR_CLIENT_IP:49019          <-> 160.79.104.10:443                4 284 bytes       4 280 bytes       8 564 bytes     6.396123100        10.2475
+57.144.159.32:5222         <-> YOUR_CLIENT_IP:47123                3 331 bytes       4 454 bytes       7 785 bytes     0.228117300        15.4817
 
 -- Protocol breakdown --
 
@@ -32,7 +32,7 @@ frame                                    frames:1129 bytes:536533
         mdns                             frames:1 bytes:86
 
 -- Takeaway --
-One stream, 10.5.79.231 <-> YOUR_RELAY_IP:4444, carried 521 KB.
+One stream, YOUR_CLIENT_IP <-> YOUR_VPS_IP:4444, carried 521 KB.
 tshark classes almost all of it as plain 'data' - it cannot
 recognize it as WireGuard or UDP at all. That is udp2raw's fake-TCP
 wrapper doing its job: hiding the real VPN protocol inside what
