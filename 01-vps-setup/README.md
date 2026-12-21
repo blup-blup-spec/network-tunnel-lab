@@ -1,16 +1,15 @@
-# VPS setup guide - account to connected
+# Getting a VPS
 
-[← Back to README](../README.md)
+[← Back to main README](../README.md)
 
-> [!NOTE]
-> The complete process, start to finish: making the free cloud account, creating the VPS, and connecting to it. This is the exact process used for the relay in this project.
+This project needs one thing before anything else: a small server that sits **outside** the restricted network. That's a VPS (Virtual Private Server) - a cheap or free Linux machine rented from a cloud provider, with its own public IP address.
+
+Any VPS provider works for this - AWS Lightsail, DigitalOcean, Linode/Akamai, Hetzner, Vultr. This guide walks through **Oracle Cloud's Always Free tier**, because it's free forever (not a trial) and was what this project actually used. The steps below apply to Oracle specifically; the end goal on any provider is the same: a running Ubuntu VM with a public IP you can SSH into.
 
 > [!WARNING]
-> Every address below is `YOUR_RELAY_IP` - a placeholder. The real IP of a working relay should never be written in a note, screenshot, or commit - if whoever runs the network you're tunneling past ever saw it, they could block that one address and the whole thing stops working. Keep it only in your own local scripts, never in anything shared or public.
+> Keep your VPS's real IP address out of anything you share publicly - a repo, a post, a screenshot. If whoever runs the network you're tunneling past ever sees it, they can block that one address and the whole setup stops working. This guide uses `YOUR_VPS_IP` as a placeholder everywhere.
 
----
-
-## Part 1 - Create the cloud account
+## Part 1 - Create the account
 
 1. Go to **oracle.com/cloud/free** and click **Start for free**.
 2. Fill in email, country, name. Verify the email (a code arrives in your inbox).
@@ -18,8 +17,6 @@
 4. Pick a home region close to you - this decides which region your free VM lives in.
 5. Enter a card for **identity verification only**. It is not charged unless you manually upgrade later - this step is required even for the free tier.
 6. Wait for account setup to finish. You land on the Cloud Console.
-
-If an account already exists, skip to Part 2 and create a second instance in it - the free tier allows more than one Always Free VM.
 
 ## Part 2 - Create the network (one-time)
 
@@ -40,12 +37,12 @@ If an account already exists, skip to Part 2 and create a second instance in it 
    - Turn **on** "Assign a public IPv4 address"
    - SSH keys: **Generate a key pair for me** → **Download private key** - save it, it cannot be downloaded again
 6. **Next** on Storage (no changes), then **Create**.
-7. Wait until the status says **Running**, and note the **Public IP address** shown on that page (call it `YOUR_RELAY_IP` everywhere below).
+7. Wait until the status says **Running**, and note the **Public IP address** shown on that page (call it `YOUR_VPS_IP` everywhere below).
 
 ## Part 4 - First connection
 
 ```powershell
-ssh -i "C:\path\to\your-key.key" ubuntu@YOUR_RELAY_IP
+ssh -i "C:\path\to\your-key.key" ubuntu@YOUR_VPS_IP
 ```
 
 Fix a "bad permissions" warning once:
@@ -58,7 +55,7 @@ Type `yes` on the first fingerprint prompt. A prompt like `ubuntu@instance-...:~
 
 ## Part 5 - Move SSH to port 443
 
-The default port 22 is often blocked on restrictive networks, so SSH is also set to listen on 443 (the one port that behaves like ordinary web traffic).
+Most restrictive networks block the default SSH port (22) but allow 443, since that's the standard HTTPS port. So SSH is set to also listen on 443.
 
 **On the VPS:**
 ```bash
@@ -69,12 +66,12 @@ sudo systemctl restart ssh
 
 **In the cloud console:** Networking → your VCN → Security → Default Security List → Add Ingress Rules: Source `0.0.0.0/0`, Protocol **TCP**, Destination port `443`.
 
-**Test from the client machine:**
+**Test from your own machine:**
 ```powershell
-Test-NetConnection YOUR_RELAY_IP -Port 443
+Test-NetConnection YOUR_VPS_IP -Port 443
 ```
 
-From here, the two tunnel methods described in the [main README](../README.md) (SSH dynamic port forwarding, and WireGuard over fake-TCP) build on top of this exact VPS - see [`scripts/`](../scripts/) for the automation.
+If that returns `True`, your VPS is ready. Next: [02-ssh-tunnel](../02-ssh-tunnel) or [03-vpn-tunnel](../03-vpn-tunnel).
 
 ## Keeping it alive, not blocked
 
