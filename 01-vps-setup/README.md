@@ -53,25 +53,10 @@ icacls "C:\path\to\your-key.key" /grant:r "$($env:USERNAME):(R)"
 
 Type `yes` on the first fingerprint prompt. A prompt like `ubuntu@instance-...:~$` means you are in.
 
-## Part 5 - Move SSH to port 443
+That's a complete, working VPS. From here:
 
-Most restrictive networks block the default SSH port (22) but allow 443, since that's the standard HTTPS port. So SSH is set to also listen on 443.
-
-**On the VPS:**
-```bash
-printf 'Port 22\nPort 443\n' | sudo tee /etc/ssh/sshd_config.d/99-port443.conf
-sudo iptables -I INPUT 1 -p tcp --dport 443 -j ACCEPT && sudo netfilter-persistent save
-sudo systemctl restart ssh
-```
-
-**In the cloud console:** Networking → your VCN → Security → Default Security List → Add Ingress Rules: Source `0.0.0.0/0`, Protocol **TCP**, Destination port `443`.
-
-**Test from your own machine:**
-```powershell
-Test-NetConnection YOUR_VPS_IP -Port 443
-```
-
-If that returns `True`, your VPS is ready. Next: [02-ssh-tunnel](../02-ssh-tunnel) or [03-vpn-tunnel](../03-vpn-tunnel).
+- **[02-ssh-tunnel](../02-ssh-tunnel)** - the fast, browser-only path. Needs one more VPS-side step (moving SSH to port 443) which lives in that folder, since it's specific to that method.
+- **[03-vpn-tunnel](../03-vpn-tunnel)** - the slower, whole-device path, which opens its own port (4444) directly on this same VPS.
 
 ## Keeping it alive, not blocked
 
